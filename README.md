@@ -19,66 +19,159 @@ Antonio Aldeni Alves Vasconcelos Filho
 
 # Objetivo
 
-Este projeto implementa um sistema distribuído de armazenamento de arquivos inspirado em serviços como Dropbox, Google Drive e OneDrive.
+Desenvolver um sistema distribuído de armazenamento de arquivos inspirado em serviços como Dropbox e Google Drive.
 
-O sistema é composto por um cliente, um servidor principal e um servidor réplica. Os arquivos enviados ao servidor principal são automaticamente replicados para o servidor secundário, garantindo maior disponibilidade dos dados.
+O sistema utiliza uma arquitetura cliente-servidor composta por um servidor principal e um servidor réplica. Os arquivos enviados ao servidor principal são automaticamente replicados para o servidor secundário, aumentando a disponibilidade dos dados.
 
-Além disso, o sistema implementa mecanismos de heartbeat para monitoramento dos servidores, geração de logs para auditoria das operações e failover para recuperação em caso de falha do servidor principal.
-
----
-
-# Motivação e Contextualização
-
-O armazenamento de arquivos é uma necessidade presente em praticamente todos os sistemas modernos. Entretanto, em arquiteturas centralizadas, a indisponibilidade de um servidor pode causar interrupção completa do serviço.
-
-Para reduzir esse problema, sistemas distribuídos utilizam técnicas como replicação de dados, monitoramento de nós e tolerância a falhas.
-
-Este projeto demonstra a aplicação prática desses conceitos por meio da implementação de um Mini Dropbox Distribuído, capaz de armazenar arquivos, replicá-los automaticamente e manter a disponibilidade dos dados mesmo diante de falhas.
+Além disso, foram implementados mecanismos de heartbeat, logs e failover para monitoramento e tolerância a falhas.
 
 ---
 
-# Fundamentação Teórica
+# Conceitos Utilizados
 
-## Comunicação entre Processos
-
-A comunicação entre cliente, servidor principal e servidor réplica é realizada utilizando sockets TCP. Essa abordagem permite a troca de mensagens entre processos executados em diferentes nós do sistema distribuído.
-
-## Arquitetura Cliente-Servidor
-
-O sistema segue o modelo cliente-servidor, onde o cliente realiza requisições e os servidores processam as operações solicitadas.
-
-## Replicação de Dados
-
-A replicação consiste em manter cópias dos mesmos dados em diferentes servidores. Sempre que um arquivo é enviado ao servidor principal, uma cópia é automaticamente enviada para o servidor réplica.
-
-## Heartbeat
-
-Heartbeat é um mecanismo utilizado para verificar periodicamente se um nó distribuído permanece ativo. O servidor principal envia mensagens de verificação para a réplica em intervalos regulares.
-
-## Tolerância a Falhas
-
-A tolerância a falhas é obtida por meio da replicação dos arquivos. Caso um dos servidores fique indisponível, os dados continuam armazenados em outro nó do sistema.
-
-## Failover
-
-O failover permite que o cliente utilize automaticamente o servidor réplica quando o servidor principal estiver indisponível, aumentando a disponibilidade do serviço.
+- Comunicação entre processos (Sockets TCP)
+- Arquitetura Cliente-Servidor
+- Replicação de Dados
+- Heartbeat
+- Tolerância a Falhas
+- Failover
+- Concorrência com Threads
 
 ---
 
-# Arquitetura da Solução
+# Arquitetura
 
-O sistema é composto por três componentes principais:
-
-- Cliente
-- Servidor Principal
-- Servidor Réplica
+```text
+Cliente
+   ↓
+Servidor Principal
+   ↓
+Servidor Réplica
+```
 
 Fluxo de funcionamento:
 
 1. O cliente realiza upload de um arquivo.
 2. O servidor principal recebe e armazena o arquivo.
-3. O servidor principal replica automaticamente o arquivo para o servidor réplica.
-4. O servidor principal monitora continuamente a réplica através do heartbeat.
-5. Em caso de falha do servidor principal, o cliente utiliza a réplica para realizar downloads e listagens.
+3. O arquivo é replicado automaticamente para o servidor réplica.
+4. O servidor principal monitora a réplica através do heartbeat.
+5. Em caso de falha do principal, o cliente pode utilizar a réplica para acessar os arquivos.
 
 ---
+
+# Estrutura do Projeto
+
+```text
+MiniDropbox_SD
+│
+├── cliente.py
+├── servidor_principal.py
+├── servidor_replica.py
+├── README.md
+│
+├── arquivos_principal/
+├── arquivos_replica/
+├── downloads/
+└── logs/
+```
+
+---
+
+# Funcionalidades
+
+- Upload de arquivos
+- Download de arquivos
+- Listagem de arquivos
+- Replicação automática
+- Heartbeat
+- Failover
+- Logs de operação
+
+---
+
+# Tecnologias Utilizadas
+
+- Python 3
+- Socket TCP
+- Threads
+- Visual Studio Code
+- Git
+- GitHub
+
+---
+
+# Como Executar
+
+### 1. Iniciar o Servidor Réplica
+
+```bash
+python servidor_replica.py
+```
+
+### 2. Iniciar o Servidor Principal
+
+```bash
+python servidor_principal.py
+```
+
+### 3. Iniciar o Cliente
+
+```bash
+python cliente.py
+```
+
+---
+
+# Menu do Cliente
+
+```text
+1 - Enviar arquivo
+2 - Listar arquivos
+3 - Baixar arquivo
+4 - Status do sistema
+5 - Sair
+```
+
+---
+
+# Testes Realizados
+
+## Replicação
+
+Após o upload, o arquivo é armazenado em:
+
+```text
+arquivos_principal/
+arquivos_replica/
+```
+
+## Heartbeat
+
+O servidor principal monitora continuamente a disponibilidade da réplica.
+
+Exemplo:
+
+```text
+Heartbeat: réplica online.
+Heartbeat: réplica offline ou indisponível.
+```
+
+## Failover
+
+Caso o servidor principal fique indisponível, o cliente tenta acessar automaticamente a réplica.
+
+Exemplo:
+
+```text
+Servidor principal indisponível.
+Tentando acessar a réplica...
+Arquivo baixado com sucesso pela réplica.
+```
+
+---
+
+# Conclusão
+
+O projeto permitiu aplicar conceitos fundamentais de Sistemas Distribuídos, como comunicação entre processos, replicação de dados, heartbeat, tolerância a falhas e failover.
+
+A solução desenvolvida demonstra como mecanismos de redundância podem aumentar a disponibilidade e a confiabilidade de sistemas distribuídos.
